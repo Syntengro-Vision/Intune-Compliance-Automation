@@ -1,0 +1,32 @@
+{
+    "type": "AdaptiveCard",
+    "body": [
+        {
+            "type": "TextBlock",
+            "size": "Medium",
+            "weight": "Bolder",
+            "text": "Monthly Intune Category Review"
+        },
+        {
+            "type": "TextBlock",
+            "text": "Please verify endpoint categories in Intune and sign off for compliance logging.",
+            "wrap": true
+        }
+    ],
+    "actions": [
+        {
+            "type": "Action.OpenUrl",
+            "title": "1. Open Intune Categories",
+            "url": "https://intune.microsoft.com/#view/Microsoft_Intune_DeviceSettings/DevicesMenu/~/deviceCategories"
+        },
+        {
+            "type": "Action.Submit",
+            "title": "2. Log & Finalize Audit",
+            "data": {
+                "action": "approve"
+            }
+        }
+    ],
+    "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+    "version": "1.4"
+}
