@@ -7,22 +7,20 @@
     Aligned with CMMC Configuration Management (CM) best practices.
 #>
 
-# 1. Install/Import Microsoft Graph Module if needed
-if (!(Get-Module -ListAvailable Microsoft.Graph.DeviceManagement)) {
-    Install-Module Microsoft.Graph.DeviceManagement -Scope CurrentUser -Force
-}
+# 1. Requires: Install-Module Microsoft.Graph.DeviceManagement -Scope CurrentUser
+#Requires -Modules Microsoft.Graph.Authentication, Microsoft.Graph.DeviceManagement
 
 # 2. Connect to Microsoft Graph
 # Requires DeviceManagementConfiguration.Read.All permissions
-Connect-MgGraph -Scopes "DeviceManagementConfiguration.Read.All"
+Connect-MgGraph -Scopes "DeviceManagementConfiguration.Read.All" -NoWelcome
 
 # 3. Define Export Path
-$ExportPath = "$HOME\Desktop\IntuneCategories_Backup_$(Get-Date -Format 'yyyyMMdd').csv"
+$ExportPath = Join-Path -Path (Get-Location) -ChildPath "IntuneCategories_Backup_$(Get-Date -Format 'yyyyMMdd').csv"
 
 try {
     # 4. Fetch Categories
     Write-Host "Fetching Intune Device Categories..." -ForegroundColor Cyan
-    $Categories = Get-MgDeviceManagementDeviceCategory
+    $Categories = Get-MgDeviceManagementDeviceCategory -ErrorAction Stop
 
     # 5. Export to CSV
     if ($Categories) {
@@ -33,9 +31,9 @@ try {
     }
 }
 catch {
-    Write-Error "Failed to retrieve categories. Ensure you have the correct Graph permissions."
+    Write-Error "Failed to retrieve categories: $($_.Exception.Message). Ensure you have DeviceManagementConfiguration.Read.All."
 }
 finally {
     # 6. Disconnect
-    Disconnect-MgGraph
+    if (Get-MgContext) { Disconnect-MgGraph | Out-Null }
 }
